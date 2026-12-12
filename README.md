@@ -4,6 +4,8 @@
 
 This project reads an analog temperature sensor with an Arduino Nano ESP32 and drives a radiator fan controller using an 8-bit PWM signal. It is designed for Mazda, Mitsubishi, and Infiniti fan controller module **P/N 21493B210B**, and can be adapted to control other compatible PWM fan modules or 12 V fans through an appropriate interface.
 
+This work was heavily influenced by the **LS1Tech** forum thread [Variable Speed PWM Fan Control, Under $25, Less DIY](https://ls1tech.com/forums/forced-induction/1906766-variable-speed-pwm-fan-control-under-25-less-diy.html).
+
 **Firmware file:** [`pwm.ino`](pwm.ino)
 
 > [!IMPORTANT]
@@ -59,26 +61,30 @@ The enclosure supports secure mounting and protection from water and road debris
 
 | Component | Nano ESP32 pin | Configuration |
 |---|---:|---|
-| Temperature sensor output | `A0` | 12-bit analog input, 16-sample averaging |
+| Temperature sensor signal | `A0` | 12-bit analog input, 16-sample averaging |
+| Sensor circuit reference | `3.3 V`/`REF` | Reference voltage for the resistor network |
 | PWM output | `D6` | 8-bit PWM, `0–255` |
 
 ### Recommended Wiring
 
 ```text
-Temperature sensor output ──> Series resistor ──> A0
-Nano ESP32 3.3 V           ──> Sensor supply, when compatible
-Nano ESP32 GND             ──> Sensor GND
-Nano ESP32 GND             ──> Fan-controller GND
+3.3 V REF ──> Fixed resistor (calculated for the application) ──> A0/signal node
+                                                                     │
+                                                                     └──> NTC temperature sensor ──> GND
 
-Nano ESP32 D6              ──> Fan-controller PWM input
+Arduino GND  ──> NTC sensor GND
+Arduino GND  ──> Fan-controller GND
+Arduino D6   ──> Fan-controller PWM input
 ```
 
 > [!IMPORTANT]
 > **Common ground:** The PWM fan controller, temperature sensor, and Arduino must share a common ground.
 >
-> **Never connect +12 V directly to the Arduino.** The car's electrical system voltage must first pass through a suitable buck converter to produce a voltage compatible with the Nano ESP32's approved supply input (5V). Do not connect raw +12 V automotive supply or switched 12 V to the Nano ESP32, its GPIO pins, or its ADC input.
+> **Never connect +12 V directly to the Arduino.** The car's electrical system voltage must first pass through a suitable buck converter to produce a regulated, board-compatible voltage at the Arduino supply input. Do not connect raw +12 V automotive supply or switched 12 V to the Nano ESP32 GPIO pins or ADC input.
 >
-> **Temperature sensor resistor:** The sensor output must not be connected directly to `A0`. Connect it through a series resistor selected for the specific sensor type and expected output voltage. The resistor value must be calculated from the sensor characteristics, supply voltage, input impedance, and desired ADC voltage/current limits. Verify the resulting voltage with a multimeter before operating the circuit.
+> **Temperature sensor circuit:** The circuit uses the Arduino's `3.3 V`/`REF` output with a fixed resistor toward `A0`, followed by a two-terminal NTC coolant sensor. The NTC sensor connects to ground, and `A0` measures the voltage at the resistor/sensor node. The example setup uses an NTC sensor rated at `10 kΩ` at 25°C, but that resistance is a characteristic of the sensor—not a value the end-user can assume for every sensor.
+>
+> The fixed resistor value must be calculated for the specific sensor, its resistance-temperature curve, the supply voltage, and the application's temperature range. It cannot be specified universally. Verify the `A0` voltage and all supply voltages with a multimeter before installation.
 
 ---
 
