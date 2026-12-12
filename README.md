@@ -53,7 +53,7 @@ A waterproof, rugged printable case is available for mounting the Arduino Nano E
 
 - [Rugged Waterproof Case for Arduino Nano ESP32](https://www.printables.com/model/1954463-rugged-waterproof-case-for-arduino-nano-esp32)
 
-The enclosure supports secure mounting and protection from water and road debris. Confirm gasket, cable-entry, print-material, and temperature ratings before engine-bay installation.
+The enclosure supports secure mounting and protection from water and road debris.
 
 ### Pin Assignment
 
